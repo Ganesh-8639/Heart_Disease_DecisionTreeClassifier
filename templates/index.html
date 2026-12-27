@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Heart Disease Prediction</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f5f9;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #00000015;
+        }
+
+        h1 {
+            text-align: center;
+            color: #174a6e;
+        }
+
+        h3 {
+            color: #17658c;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 8px;
+            margin-top: 25px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            margin-top: 25px;
+            padding: 13px 25px;
+            background: #17658c;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #104d6d;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 18px;
+            background: #e8f4fa;
+            border-radius: 8px;
+            text-align: center;
+            color: #174a6e;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .error {
+            color: red;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        @media(max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Heart Disease Prediction</h1>
+
+    <form action="/predict" method="POST">
+
+        <h3>Personal Information</h3>
+
+        <div class="form-grid">
+
+            <div>
+                <label>Gender</label>
+                <select name="Gender" required>
+                    <option value="">Select Gender</option>
+                    <option value="Female">Female</option>
+                    <option value="Male">Male</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Age</label>
+                <input type="number" name="age" min="1" required>
+            </div>
+
+            <div>
+                <label>Education</label>
+                <select name="education" required>
+                    <option value="">Select Education</option>
+                    <option value="graduate">Graduate</option>
+                    <option value="postgraduate">Postgraduate</option>
+                    <option value="primaryschool">Primary School</option>
+                    <option value="uneducated">Uneducated</option>
+                </select>
+            </div>
+
+        </div>
+
+        <h3>Lifestyle Information</h3>
+
+        <div class="form-grid">
+
+            <div>
+                <label>Current Smoker</label>
+                <select name="currentSmoker" id="smoker">
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Cigarettes Per Day</label>
+                <input type="number" name="cigsPerDay"
+                       id="cigs" min="0" value="0" required>
+            </div>
+
+        </div>
+
+        <h3>Medical Information</h3>
+
+        <div class="form-grid">
+
+            <div>
+                <label>Blood Pressure Medication</label>
+                <select name="BPMeds">
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Previous Stroke</label>
+                <select name="prevalentStroke" required>
+                    <option value="">Select</option>
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Prevalent Hypertension</label>
+                <select name="prevalentHyp">
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Diabetes</label>
+                <select name="diabetes">
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Total Cholesterol</label>
+                <input type="number" name="totChol" step="any" required>
+            </div>
+
+            <div>
+                <label>Systolic Blood Pressure</label>
+                <input type="number" name="sysBP" step="any" required>
+            </div>
+
+            <div>
+                <label>Diastolic Blood Pressure</label>
+                <input type="number" name="diaBP" step="any" required>
+            </div>
+
+            <div>
+                <label>BMI</label>
+                <input type="number" name="BMI" step="any" required>
+            </div>
+
+            <div>
+                <label>Heart Rate</label>
+                <input type="number" name="heartRate" step="any" required>
+            </div>
+
+            <div>
+                <label>Glucose</label>
+                <input type="number" name="glucose" step="any" required>
+            </div>
+
+        </div>
+
+        <button type="submit">Predict</button>
+        <button type="reset" style="background:#777;">Clear</button>
+
+    </form>
+
+    {% if prediction_text %}
+        <div class="result">
+            Heart Disease Prediction: {{ prediction_text }}
+        </div>
+    {% endif %}
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+</div>
+
+<script>
+    const smoker = document.getElementById("smoker");
+    const cigarettes = document.getElementById("cigs");
+
+    smoker.addEventListener("change", function() {
+        if (this.value === "0") {
+            cigarettes.value = 0;
+            cigarettes.readOnly = true;
+        } else {
+            cigarettes.readOnly = false;
+        }
+    });
+
+    smoker.dispatchEvent(new Event("change"));
+</script>
+
+</body>
+</html>
